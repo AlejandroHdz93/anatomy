@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="es" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#FFFFFF">
+  <meta name="description" content="Atlas Anatómico 3D del IEST Anáhuac. Explora el cuerpo humano en tres dimensiones con geometría BodyParts3D, capas, cortes y herramientas para clase.">
+  <title>Atlas Anatómico 3D · IEST Anáhuac</title>
+  <link rel="icon" href="./assets/icon.svg" type="image/svg+xml">
+  <script>try{var t=localStorage.getItem('atlas-theme');if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
+  <link rel="stylesheet" href="./src/style.css">
+  <script type="importmap">{"imports":{"three":"./vendor/three/three.module.js","three/addons/":"./vendor/three/addons/"}}</script>
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><symbol id="iest-a" viewBox="0 0 447 447"><path fill="currentColor" fill-rule="evenodd" d="M85 0H362V100H316L404.5 347H447V447H259V347H298L286.5 313H160.5L149 347H188V447H0V347H42.5L130 100H85ZM223.5 126L255.5 220H191.5Z"/><path fill="#FF5900" fill-rule="evenodd" d="M110 25H337V75H281.5L386.5 371H422V422H283V371H332L304.5 288H142L115 371H163V422H25V371H59.6L165.6 75H110ZM214.5 75L157 244H289.5L231.5 75Z"/></symbol></svg>
+  <a class="skip" href="#search">Ir al buscador anatómico</a>
+  <header class="topbar">
+    <a class="brand" href="./" aria-label="Atlas Anatómico 3D · IEST Anáhuac, inicio"><svg class="iest-a" aria-hidden="true"><use href="#iest-a"/></svg><span class="brand-text"><img class="brand-logo" src="./assets/logo-iest-anahuac.svg" width="168" height="21" alt=""><strong>Atlas Anatómico 3D</strong></span></a>
+    <nav class="workspace-tabs" aria-label="Espacio de trabajo">
+      <button class="active" data-workspace="explore" aria-pressed="true"><span data-icon="explore"></span>Explorar</button><button data-workspace="study" aria-pressed="false"><span data-icon="study"></span>Estudiar</button>
+    </nav>
+    <div class="header-actions">
+      <button class="icon-button" id="theme-toggle" aria-label="Cambiar a modo oscuro" title="Modo claro / oscuro" data-icon="moon"></button>
+      <button class="icon-button" id="help" title="Ayuda y atajos" aria-label="Ayuda y atajos" data-icon="help"></button>
+      <button id="capture" aria-label="Capturar vista" class="primary-button export-button"><span data-icon="camera"></span><span>Capturar vista</span></button>
+    </div>
+  </header>
+  <main class="app-grid">
+    <aside class="sidebar" id="sidebar" aria-label="Biblioteca anatómica">
+      <div class="panel-heading"><h1>Biblioteca anatómica</h1><button class="collapse-button" id="collapse-sidebar" aria-label="Contraer biblioteca" title="Contraer panel" data-icon="panelLeft"></button></div>
+      <div class="search-box"><span data-icon="search"></span><input id="search" role="combobox" aria-expanded="false" aria-controls="search-results" aria-autocomplete="list" aria-label="Buscar estructura anatómica" type="text" placeholder="Buscar estructura…" autocomplete="off" spellcheck="false"><button id="search-clear" aria-label="Borrar búsqueda" data-icon="close" hidden></button><kbd>/</kbd></div>
+      <div id="search-results" class="search-results" role="listbox" aria-label="Resultados" hidden></div>
+      <div id="library">
+        <div class="section-heading"><h2>Sistemas del cuerpo</h2><button id="restore" title="Restablecer el atlas" aria-label="Restablecer el atlas" data-icon="reset"></button></div>
+        <div id="system-list" class="system-list"></div>
+      </div>
+      <div class="sidebar-bottom"><div class="source-symbol" data-icon="shield"></div><div><strong>Fuentes científicas y créditos</strong><p>BodyParts3D · DBCLS · OpenStax</p></div><button id="sources" aria-label="Fuentes científicas y créditos" data-icon="arrowUpRight"></button></div>
+    </aside>
+    <section class="viewport" id="viewport" aria-label="Visor anatómico tridimensional">
+      <div id="canvas-host" tabindex="0" aria-label="Modelo 3D. Arrastra para girar; usa la rueda para acercar. También puedes elegir estructuras en la biblioteca."></div>
+      <div id="labels" class="model-labels"></div>
+      <button class="expand-button expand-left" id="expand-sidebar" aria-label="Mostrar biblioteca" title="Mostrar biblioteca" data-icon="chevronRight" hidden></button>
+      <button class="expand-button expand-right" id="expand-inspector" aria-label="Mostrar ficha anatómica" title="Mostrar ficha anatómica" data-icon="chevronLeft" hidden></button>
+      <div class="viewport-top">
+        <div class="viewport-heading"><h2 id="scene-title">Anatomía humana</h2><p id="view-name">Vista general</p></div>
+        <div class="viewport-actions">
+          <div class="view-presets" id="view-presets" role="group" aria-label="Conjuntos anatómicos"><button data-preset="general" aria-pressed="true">General</button><button data-preset="skeleton" aria-pressed="false">Osteología</button><button data-preset="muscle" aria-pressed="false">Miología</button><button data-preset="thorax" aria-pressed="false">Órganos</button></div>
+          <button id="back-to-all" class="pill" hidden><span data-icon="arrowLeft"></span><span id="back-label">Volver al conjunto</span></button>
+          <button id="show-hidden" class="pill" hidden><span data-icon="eye"></span><span id="hidden-count"></span></button>
+        </div>
+      </div>
+      <div class="tool-rail" role="toolbar" aria-orientation="vertical" aria-label="Herramientas del visor">
+        <button id="labels-toggle" class="tool" aria-pressed="true" aria-label="Mostrar etiquetas" data-tip="Etiquetas · L" data-icon="tag"></button>
+        <button id="clip-toggle" class="tool" aria-pressed="false" aria-label="Plano de corte" data-tip="Plano de corte · C" data-icon="slice"></button>
+        <button id="measure-toggle" class="tool" aria-pressed="false" aria-label="Medir entre dos puntos" data-tip="Medir dos puntos · M" data-icon="ruler"></button>
+        <span class="rail-divider"></span>
+        <button id="share-view" class="tool" aria-label="Compartir esta vista" data-tip="Compartir esta vista" data-icon="link"></button>
+        <button id="present-toggle" class="tool" aria-pressed="false" aria-label="Modo presentación" data-tip="Presentación · P" data-icon="present"></button>
+      </div>
+      <div id="hover-name" class="hover-name" aria-hidden="true" hidden></div>
+      <div id="presenter" class="presenter" hidden>
+        <div id="presenter-caption" class="presenter-caption" aria-live="polite"></div>
+        <div class="presenter-controls"><button id="rotate-toggle" aria-pressed="false" aria-label="Rotación automática" title="Rotación automática" data-icon="rotate"></button><span class="presenter-sep"></span><button id="present-prev" aria-label="Estructura anterior del sistema" title="Anterior · ←" data-icon="chevronLeft"></button><span id="present-position"></span><button id="present-next" aria-label="Estructura siguiente del sistema" title="Siguiente · →" data-icon="chevronRight"></button><button id="present-exit" class="present-exit">Salir <kbd>Esc</kbd></button></div>
+      </div>
+      <div id="clip-panel" class="clip-bar" role="group" aria-label="Plano de corte" hidden><div class="segmented" id="clip-axes" role="group" aria-label="Orientación del corte"><button class="active" data-axis="x">Sagital</button><button data-axis="y">Axial</button><button data-axis="z">Coronal</button></div><label class="clip-slider"><input type="range" id="clip-position" aria-label="Posición del plano de corte" min="0" max="100" value="50"><output id="clip-value">50%</output></label><label class="check-label"><input type="checkbox" id="clip-flip"> Invertir lado</label><button id="close-clip" aria-label="Cerrar plano de corte" title="Cerrar · Esc" data-icon="close"></button><p>El color plano marca la sección. Es ilustrativo: no muestra tejido interno.</p></div>
+      <div class="measure-toast" id="measure-info" hidden><span data-icon="ruler"></span><span id="measure-text">Selecciona dos puntos sobre el modelo.</span><button id="measure-clear">Borrar</button></div>
+      <div class="loading" id="loading"><svg class="loader-glyph" viewBox="0 0 200 200" aria-hidden="true"><path d="M100 0V100A100 100 0 0 1 0 0Z"/><path d="M200 100H100A100 100 0 0 1 200 0Z"/><path d="M100 200V100A100 100 0 0 1 200 200Z"/><path d="M0 100H100A100 100 0 0 1 0 200Z"/></svg><strong id="loading-title">Preparando el atlas anatómico</strong><span id="loading-detail">Cargando geometría anatómica…</span><progress id="load-progress" max="100" value="0"></progress></div>
+      <div class="view-bottom"><div class="camera-views" role="group" aria-label="Orientación de cámara"><button data-view="front" aria-pressed="true">Anterior</button><button data-view="back" aria-pressed="false">Posterior</button><button data-view="side" aria-pressed="false">Lateral</button></div><div class="navigation-hint" id="navigation-hint"><span data-icon="mouse"></span><span>Arrastra para girar</span></div><div class="zoom-controls"><button id="home-view" aria-label="Encuadrar" data-tip="Encuadrar · R" data-icon="scan"></button><button id="zoom-out" aria-label="Alejar" data-tip="Alejar" data-icon="minus"></button><button id="zoom-in" aria-label="Acercar" data-tip="Acercar" data-icon="plus"></button></div></div>
+    </section>
+    <aside class="inspector" id="inspector" aria-label="Ficha anatómica">
+      <div class="panel-heading"><span class="eyebrow" id="inspector-title">Ficha anatómica</span><button class="collapse-button" id="collapse-inspector" aria-label="Contraer ficha anatómica" title="Contraer panel" data-icon="panelRight"></button></div>
+      <div id="inspector-content"></div>
+      <section class="study-panel" id="study-panel" aria-live="polite" hidden></section>
+      <section class="exploded-panel"><label class="control-label"><span id="explode-label">Separación de estructuras</span> <output id="explode-value">0%</output><input type="range" id="explode" aria-label="Separación de estructuras" min="0" max="100" value="0"></label><p id="explode-hint">Separa las piezas para ver cómo se relacionan en el espacio.</p></section>
+    </aside>
+  </main>
+  <footer class="statusbar"><span><span id="structure-count">— estructuras</span><b>·</b><span id="visible-count">— visibles</span></span><span class="dataset-note"><span>Modelo <span id="dataset-name">BodyParts3D 4.0 · DBCLS</span></span> <b>·</b> Uso educativo</span><button id="about-footer">Fuentes y créditos <span data-icon="arrowUpRight"></span></button></footer>
+  <nav class="mobile-nav" aria-label="Paneles"><button data-mobile="sidebar"><span data-icon="library"></span>Biblioteca</button><button data-mobile="viewer" class="active"><span data-icon="model"></span>Modelo</button><button data-mobile="inspector"><span data-icon="sheet"></span><span id="mobile-inspector-label">Ficha</span></button></nav>
+  <dialog id="dialog"><div class="dialog-top"><svg class="iest-a" aria-hidden="true"><use href="#iest-a"/></svg><button id="close-dialog" aria-label="Cerrar diálogo" data-icon="close"></button></div><div id="dialog-content"></div></dialog>
+  <div id="toast" role="status" aria-live="polite"><span id="toast-text"></span><button id="toast-action" hidden></button></div>
+  <script type="module" src="./src/app.js"></script>
+</body>
+</html>

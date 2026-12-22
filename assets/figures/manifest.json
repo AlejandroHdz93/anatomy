@@ -1,0 +1,754 @@
+{
+  "version": 1,
+  "width": 640,
+  "height": 440,
+  "views": [
+    "oblique",
+    "front",
+    "side",
+    "back"
+  ],
+  "structures": [
+    {
+      "id": "mandible",
+      "name": "Mandíbula",
+      "system": "skeletal"
+    },
+    {
+      "id": "skull",
+      "name": "Cráneo, sin mandíbula",
+      "system": "skeletal"
+    },
+    {
+      "id": "sternum",
+      "name": "Esternón",
+      "system": "skeletal"
+    },
+    {
+      "id": "sacrum",
+      "name": "Sacro",
+      "system": "skeletal"
+    },
+    {
+      "id": "right-clavicle",
+      "name": "Clavícula derecha",
+      "system": "skeletal"
+    },
+    {
+      "id": "right-scapula",
+      "name": "Escápula derecha",
+      "system": "skeletal"
+    },
+    {
+      "id": "right-humerus",
+      "name": "Húmero derecho",
+      "system": "skeletal"
+    },
+    {
+      "id": "right-radius",
+      "name": "Radio derecho",
+      "system": "skeletal"
+    },
+    {
+      "id": "right-ulna",
+      "name": "Ulna (cúbito) derecha",
+      "system": "skeletal"
+    },
+    {
+      "id": "right-hip-bone",
+      "name": "Hueso coxal derecho",
+      "system": "skeletal"
+    },
+    {
+      "id": "right-femur",
+      "name": "Fémur derecho",
+      "system": "skeletal"
+    },
+    {
+      "id": "right-tibia",
+      "name": "Tibia derecha",
+      "system": "skeletal"
+    },
+    {
+      "id": "right-fibula",
+      "name": "Fíbula (peroné) derecha",
+      "system": "skeletal"
+    },
+    {
+      "id": "right-patella",
+      "name": "Rótula derecha",
+      "system": "skeletal"
+    },
+    {
+      "id": "right-hand-bones",
+      "name": "Huesos de mano derecha",
+      "system": "skeletal"
+    },
+    {
+      "id": "right-foot-bones",
+      "name": "Huesos de pie derecho",
+      "system": "skeletal"
+    },
+    {
+      "id": "right-rib-1",
+      "name": "Costilla 1 derecha",
+      "system": "skeletal"
+    },
+    {
+      "id": "right-rib-2",
+      "name": "Costilla 2 derecha",
+      "system": "skeletal"
+    },
+    {
+      "id": "right-rib-3",
+      "name": "Costilla 3 derecha",
+      "system": "skeletal"
+    },
+    {
+      "id": "right-rib-4",
+      "name": "Costilla 4 derecha",
+      "system": "skeletal"
+    },
+    {
+      "id": "right-rib-5",
+      "name": "Costilla 5 derecha",
+      "system": "skeletal"
+    },
+    {
+      "id": "right-rib-6",
+      "name": "Costilla 6 derecha",
+      "system": "skeletal"
+    },
+    {
+      "id": "right-rib-7",
+      "name": "Costilla 7 derecha",
+      "system": "skeletal"
+    },
+    {
+      "id": "right-rib-8",
+      "name": "Costilla 8 derecha",
+      "system": "skeletal"
+    },
+    {
+      "id": "right-rib-9",
+      "name": "Costilla 9 derecha",
+      "system": "skeletal"
+    },
+    {
+      "id": "right-rib-10",
+      "name": "Costilla 10 derecha",
+      "system": "skeletal"
+    },
+    {
+      "id": "right-rib-11",
+      "name": "Costilla 11 derecha",
+      "system": "skeletal"
+    },
+    {
+      "id": "right-rib-12",
+      "name": "Costilla 12 derecha",
+      "system": "skeletal"
+    },
+    {
+      "id": "left-clavicle",
+      "name": "Clavícula izquierda",
+      "system": "skeletal"
+    },
+    {
+      "id": "left-scapula",
+      "name": "Escápula izquierda",
+      "system": "skeletal"
+    },
+    {
+      "id": "left-humerus",
+      "name": "Húmero izquierdo",
+      "system": "skeletal"
+    },
+    {
+      "id": "left-radius",
+      "name": "Radio izquierdo",
+      "system": "skeletal"
+    },
+    {
+      "id": "left-ulna",
+      "name": "Ulna (cúbito) izquierda",
+      "system": "skeletal"
+    },
+    {
+      "id": "left-hip-bone",
+      "name": "Hueso coxal izquierdo",
+      "system": "skeletal"
+    },
+    {
+      "id": "left-femur",
+      "name": "Fémur izquierdo",
+      "system": "skeletal"
+    },
+    {
+      "id": "left-tibia",
+      "name": "Tibia izquierda",
+      "system": "skeletal"
+    },
+    {
+      "id": "left-fibula",
+      "name": "Fíbula (peroné) izquierda",
+      "system": "skeletal"
+    },
+    {
+      "id": "left-patella",
+      "name": "Rótula izquierda",
+      "system": "skeletal"
+    },
+    {
+      "id": "left-hand-bones",
+      "name": "Huesos de mano izquierda",
+      "system": "skeletal"
+    },
+    {
+      "id": "left-foot-bones",
+      "name": "Huesos de pie izquierdo",
+      "system": "skeletal"
+    },
+    {
+      "id": "left-rib-1",
+      "name": "Costilla 1 izquierda",
+      "system": "skeletal"
+    },
+    {
+      "id": "left-rib-2",
+      "name": "Costilla 2 izquierda",
+      "system": "skeletal"
+    },
+    {
+      "id": "left-rib-3",
+      "name": "Costilla 3 izquierda",
+      "system": "skeletal"
+    },
+    {
+      "id": "left-rib-4",
+      "name": "Costilla 4 izquierda",
+      "system": "skeletal"
+    },
+    {
+      "id": "left-rib-5",
+      "name": "Costilla 5 izquierda",
+      "system": "skeletal"
+    },
+    {
+      "id": "left-rib-6",
+      "name": "Costilla 6 izquierda",
+      "system": "skeletal"
+    },
+    {
+      "id": "left-rib-7",
+      "name": "Costilla 7 izquierda",
+      "system": "skeletal"
+    },
+    {
+      "id": "left-rib-8",
+      "name": "Costilla 8 izquierda",
+      "system": "skeletal"
+    },
+    {
+      "id": "left-rib-9",
+      "name": "Costilla 9 izquierda",
+      "system": "skeletal"
+    },
+    {
+      "id": "left-rib-10",
+      "name": "Costilla 10 izquierda",
+      "system": "skeletal"
+    },
+    {
+      "id": "left-rib-11",
+      "name": "Costilla 11 izquierda",
+      "system": "skeletal"
+    },
+    {
+      "id": "left-rib-12",
+      "name": "Costilla 12 izquierda",
+      "system": "skeletal"
+    },
+    {
+      "id": "skeletal-FMA12519",
+      "name": "Atlas · C1",
+      "system": "skeletal"
+    },
+    {
+      "id": "skeletal-FMA12520",
+      "name": "Axis · C2",
+      "system": "skeletal"
+    },
+    {
+      "id": "skeletal-FMA12521",
+      "name": "Vértebra cervical · C3",
+      "system": "skeletal"
+    },
+    {
+      "id": "skeletal-FMA12522",
+      "name": "Vértebra cervical · C4",
+      "system": "skeletal"
+    },
+    {
+      "id": "skeletal-FMA12523",
+      "name": "Vértebra cervical · C5",
+      "system": "skeletal"
+    },
+    {
+      "id": "skeletal-FMA12524",
+      "name": "Vértebra cervical · C6",
+      "system": "skeletal"
+    },
+    {
+      "id": "skeletal-FMA12525",
+      "name": "Vértebra cervical · C7",
+      "system": "skeletal"
+    },
+    {
+      "id": "skeletal-FMA9165",
+      "name": "Vértebra torácica · T1",
+      "system": "skeletal"
+    },
+    {
+      "id": "skeletal-FMA9187",
+      "name": "Vértebra torácica · T2",
+      "system": "skeletal"
+    },
+    {
+      "id": "skeletal-FMA9209",
+      "name": "Vértebra torácica · T3",
+      "system": "skeletal"
+    },
+    {
+      "id": "skeletal-FMA9248",
+      "name": "Vértebra torácica · T4",
+      "system": "skeletal"
+    },
+    {
+      "id": "skeletal-FMA9922",
+      "name": "Vértebra torácica · T5",
+      "system": "skeletal"
+    },
+    {
+      "id": "skeletal-FMA9945",
+      "name": "Vértebra torácica · T6",
+      "system": "skeletal"
+    },
+    {
+      "id": "skeletal-FMA9968",
+      "name": "Vértebra torácica · T7",
+      "system": "skeletal"
+    },
+    {
+      "id": "skeletal-FMA9991",
+      "name": "Vértebra torácica · T8",
+      "system": "skeletal"
+    },
+    {
+      "id": "skeletal-FMA10014",
+      "name": "Vértebra torácica · T9",
+      "system": "skeletal"
+    },
+    {
+      "id": "skeletal-FMA10037",
+      "name": "Vértebra torácica · T10",
+      "system": "skeletal"
+    },
+    {
+      "id": "skeletal-FMA10059",
+      "name": "Vértebra torácica · T11",
+      "system": "skeletal"
+    },
+    {
+      "id": "skeletal-FMA10081",
+      "name": "Vértebra torácica · T12",
+      "system": "skeletal"
+    },
+    {
+      "id": "skeletal-FMA13072",
+      "name": "Vértebra lumbar · L1",
+      "system": "skeletal"
+    },
+    {
+      "id": "skeletal-FMA13073",
+      "name": "Vértebra lumbar · L2",
+      "system": "skeletal"
+    },
+    {
+      "id": "skeletal-FMA13074",
+      "name": "Vértebra lumbar · L3",
+      "system": "skeletal"
+    },
+    {
+      "id": "skeletal-FMA13075",
+      "name": "Vértebra lumbar · L4",
+      "system": "skeletal"
+    },
+    {
+      "id": "skeletal-FMA13076",
+      "name": "Vértebra lumbar · L5",
+      "system": "skeletal"
+    },
+    {
+      "id": "skeletal-other",
+      "name": "Discos intervertebrales y cartílagos costales",
+      "system": "skeletal"
+    },
+    {
+      "id": "muscle-right-77",
+      "name": "Esternocleidomastoideo derecho",
+      "system": "muscular"
+    },
+    {
+      "id": "muscle-right-78",
+      "name": "Deltoides derecho",
+      "system": "muscular"
+    },
+    {
+      "id": "muscle-right-79",
+      "name": "Bíceps braquial derecho",
+      "system": "muscular"
+    },
+    {
+      "id": "muscle-right-80",
+      "name": "Tríceps braquial derecho",
+      "system": "muscular"
+    },
+    {
+      "id": "muscle-right-81",
+      "name": "Trapecio derecho",
+      "system": "muscular"
+    },
+    {
+      "id": "muscle-right-82",
+      "name": "Pectoral menor derecho",
+      "system": "muscular"
+    },
+    {
+      "id": "muscle-right-83",
+      "name": "Oblicuo externo derecho",
+      "system": "muscular"
+    },
+    {
+      "id": "muscle-right-84",
+      "name": "Glúteo mayor derecho",
+      "system": "muscular"
+    },
+    {
+      "id": "muscle-right-85",
+      "name": "Recto femoral derecho",
+      "system": "muscular"
+    },
+    {
+      "id": "muscle-right-86",
+      "name": "Tibial anterior derecho",
+      "system": "muscular"
+    },
+    {
+      "id": "muscle-right-87",
+      "name": "Sóleo derecho",
+      "system": "muscular"
+    },
+    {
+      "id": "muscle-right-88",
+      "name": "Gastrocnemio derecho",
+      "system": "muscular"
+    },
+    {
+      "id": "muscle-left-89",
+      "name": "Esternocleidomastoideo izquierdo",
+      "system": "muscular"
+    },
+    {
+      "id": "muscle-left-90",
+      "name": "Deltoides izquierdo",
+      "system": "muscular"
+    },
+    {
+      "id": "muscle-left-91",
+      "name": "Bíceps braquial izquierdo",
+      "system": "muscular"
+    },
+    {
+      "id": "muscle-left-92",
+      "name": "Tríceps braquial izquierdo",
+      "system": "muscular"
+    },
+    {
+      "id": "muscle-left-93",
+      "name": "Trapecio izquierdo",
+      "system": "muscular"
+    },
+    {
+      "id": "muscle-left-94",
+      "name": "Pectoral menor izquierdo",
+      "system": "muscular"
+    },
+    {
+      "id": "muscle-left-95",
+      "name": "Oblicuo externo izquierdo",
+      "system": "muscular"
+    },
+    {
+      "id": "muscle-left-96",
+      "name": "Glúteo mayor izquierdo",
+      "system": "muscular"
+    },
+    {
+      "id": "muscle-left-97",
+      "name": "Recto femoral izquierdo",
+      "system": "muscular"
+    },
+    {
+      "id": "muscle-left-98",
+      "name": "Tibial anterior izquierdo",
+      "system": "muscular"
+    },
+    {
+      "id": "muscle-left-99",
+      "name": "Sóleo izquierdo",
+      "system": "muscular"
+    },
+    {
+      "id": "muscle-left-100",
+      "name": "Gastrocnemio izquierdo",
+      "system": "muscular"
+    },
+    {
+      "id": "right-pectoralis",
+      "name": "Pectoral mayor derecho",
+      "system": "muscular"
+    },
+    {
+      "id": "left-pectoralis",
+      "name": "Pectoral mayor izquierdo",
+      "system": "muscular"
+    },
+    {
+      "id": "muscular-FMA37371",
+      "name": "Músculos restantes del antebrazo",
+      "system": "muscular"
+    },
+    {
+      "id": "muscular-FMA37370",
+      "name": "Músculos restantes del brazo",
+      "system": "muscular"
+    },
+    {
+      "id": "muscular-FMA22470",
+      "name": "Músculos restantes del muslo",
+      "system": "muscular"
+    },
+    {
+      "id": "muscular-FMA22471",
+      "name": "Músculos restantes de la pierna",
+      "system": "muscular"
+    },
+    {
+      "id": "muscular-FMA37372",
+      "name": "Músculos de la mano",
+      "system": "muscular"
+    },
+    {
+      "id": "muscular-FMA37369",
+      "name": "Músculos del pie",
+      "system": "muscular"
+    },
+    {
+      "id": "muscular-FMA58274",
+      "name": "Músculos restantes del tronco",
+      "system": "muscular"
+    },
+    {
+      "id": "muscular-FMA9617",
+      "name": "Músculos restantes del cuello",
+      "system": "muscular"
+    },
+    {
+      "id": "heart",
+      "name": "Corazón",
+      "system": "cardio"
+    },
+    {
+      "id": "aorta",
+      "name": "Aorta",
+      "system": "cardio"
+    },
+    {
+      "id": "svc",
+      "name": "Vena cava superior",
+      "system": "cardio"
+    },
+    {
+      "id": "ivc",
+      "name": "Vena cava inferior",
+      "system": "cardio"
+    },
+    {
+      "id": "pulmonary-trunk",
+      "name": "Tronco pulmonar",
+      "system": "cardio"
+    },
+    {
+      "id": "cardio-FMA3941",
+      "name": "Arteria carótida común derecha",
+      "system": "cardio"
+    },
+    {
+      "id": "cardio-FMA3953",
+      "name": "Arteria subclavia derecha",
+      "system": "cardio"
+    },
+    {
+      "id": "cardio-FMA4751",
+      "name": "Vena braquiocefálica derecha",
+      "system": "cardio"
+    },
+    {
+      "id": "cardio-FMA4058",
+      "name": "Arteria carótida común izquierda",
+      "system": "cardio"
+    },
+    {
+      "id": "cardio-FMA4694",
+      "name": "Arteria subclavia izquierda",
+      "system": "cardio"
+    },
+    {
+      "id": "cardio-FMA4761",
+      "name": "Vena braquiocefálica izquierda",
+      "system": "cardio"
+    },
+    {
+      "id": "right-lung",
+      "name": "Pulmón derecho",
+      "system": "respiratory"
+    },
+    {
+      "id": "left-lung",
+      "name": "Pulmón izquierdo",
+      "system": "respiratory"
+    },
+    {
+      "id": "trachea",
+      "name": "Tráquea",
+      "system": "respiratory"
+    },
+    {
+      "id": "right-bronchus",
+      "name": "Bronquio principal derecho",
+      "system": "respiratory"
+    },
+    {
+      "id": "left-bronchus",
+      "name": "Bronquio principal izquierdo",
+      "system": "respiratory"
+    },
+    {
+      "id": "liver",
+      "name": "Hígado",
+      "system": "digestive"
+    },
+    {
+      "id": "stomach",
+      "name": "Estómago",
+      "system": "digestive"
+    },
+    {
+      "id": "esophagus",
+      "name": "Esófago",
+      "system": "digestive"
+    },
+    {
+      "id": "pancreas",
+      "name": "Páncreas",
+      "system": "digestive"
+    },
+    {
+      "id": "gallbladder",
+      "name": "Vesícula biliar",
+      "system": "digestive"
+    },
+    {
+      "id": "small-intestine",
+      "name": "Intestino delgado",
+      "system": "digestive"
+    },
+    {
+      "id": "large-intestine",
+      "name": "Intestino grueso",
+      "system": "digestive"
+    },
+    {
+      "id": "cerebellum",
+      "name": "Cerebelo",
+      "system": "nervous"
+    },
+    {
+      "id": "brain",
+      "name": "Encéfalo, sin cerebelo",
+      "system": "nervous"
+    },
+    {
+      "id": "spinal-cord",
+      "name": "Médula espinal",
+      "system": "nervous"
+    },
+    {
+      "id": "right-kidney",
+      "name": "Riñón derecho",
+      "system": "urinary"
+    },
+    {
+      "id": "right-ureter",
+      "name": "Uréter derecho",
+      "system": "urinary"
+    },
+    {
+      "id": "left-kidney",
+      "name": "Riñón izquierdo",
+      "system": "urinary"
+    },
+    {
+      "id": "left-ureter",
+      "name": "Uréter izquierdo",
+      "system": "urinary"
+    },
+    {
+      "id": "bladder",
+      "name": "Vejiga urinaria",
+      "system": "urinary"
+    },
+    {
+      "id": "skin",
+      "name": "Piel",
+      "system": "skin"
+    },
+    {
+      "id": "lobe-right-upper",
+      "name": "Lóbulo superior derecho",
+      "system": "respiratory"
+    },
+    {
+      "id": "lobe-right-middle",
+      "name": "Lóbulo medio derecho",
+      "system": "respiratory"
+    },
+    {
+      "id": "lobe-right-lower",
+      "name": "Lóbulo inferior derecho",
+      "system": "respiratory"
+    },
+    {
+      "id": "lobe-left-upper",
+      "name": "Lóbulo superior izquierdo",
+      "system": "respiratory"
+    },
+    {
+      "id": "lobe-left-lower",
+      "name": "Lóbulo inferior izquierdo",
+      "system": "respiratory"
+    }
+  ],
+  "images": 740
+}
