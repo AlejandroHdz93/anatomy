@@ -5,8 +5,10 @@ import {normalize} from './core.js';
 const zones={
   skeletal:[
     ['Cabeza',['Cabeza','Cara']],
-    ['Columna vertebral',['Cuello','Tórax posterior','Espalda baja','Pelvis posterior','Columna y tórax']],
-    ['Caja torácica',['Tórax anterior','Tórax']],
+    ['Columna cervical',['Cuello']],
+    ['Columna torácica',['Tórax posterior','Columna y tórax']],
+    ['Columna lumbar y sacro',['Espalda baja','Pelvis posterior']],
+    ['Costillas y esternón',['Tórax anterior','Tórax']],
     ['Hombro, brazo y mano',['Cintura escapular','Brazo','Antebrazo','Mano']],
     ['Pelvis, pierna y pie',['Pelvis','Muslo','Rodilla','Pierna','Pie']]
   ],
@@ -36,6 +38,8 @@ export function groupSystem(system,structures){
   if(rest.length)groups.push({title:'Otras',rows:pairRows(rest)});
   return groups.filter(g=>g.rows.length);
 }
+
+export const idsOf=group=>group.rows.flatMap(r=>r.id?[r.id]:[r.right,r.left]);
 
 // Divide un nombre en partes [texto, coincide] sin importar tildes ni mayúsculas.
 export function matchParts(name,query){

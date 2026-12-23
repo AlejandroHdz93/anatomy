@@ -98,8 +98,11 @@ body.sidebar-collapsed .sidebar,body.inspector-collapsed .inspector{visibility:h
 .system-opacity{flex:1;min-width:0;display:flex;align-items:center;gap:8px}.system-opacity input{margin:0;min-width:0}.system-opacity input:disabled{opacity:.4}
 .system-opacity output{font-size:12.5px;font-variant-numeric:tabular-nums;color:var(--text-2);min-width:38px;text-align:right}
 .solo{font-size:13px;font-weight:500;color:var(--brand-deep);white-space:nowrap;padding:6px 13px;border-radius:var(--pill);background:var(--brand-soft)}.solo:hover{background:var(--fill);color:#fff}
-.system-children{position:relative;display:flex;flex-direction:column;max-height:min(46vh,420px);overflow:hidden auto;margin:0 -6px;scrollbar-width:thin;scrollbar-color:var(--line-strong) transparent}
-.system-children h3{position:sticky;top:0;z-index:1;background:var(--active);font-size:13px;font-weight:500;color:var(--text);padding:10px 8px 5px}.system-children h3:not(:first-child){margin-top:4px}.system-children h3~* .structure-option,.system-children h3~.structure-option{padding-left:14px}
+.system-children{display:flex;flex-direction:column;margin:0 -6px}
+.region-title{width:100%;display:flex;align-items:center;gap:8px;min-height:36px;padding:0 6px 0 8px;text-align:left;font-size:13.5px;color:var(--text);border-radius:var(--radius-s)}.region-title:hover{background:var(--surface-2)}:root[data-theme=dark] .region-title:hover{background:#ffffff12}
+.region-name{flex:1;min-width:0}.region-count{font-size:12.5px;font-variant-numeric:tabular-nums;color:var(--text-2)}.region .chevron{transform:none}.region.is-open .chevron{transform:rotate(90deg)}
+.region.is-open .region-title,.region.has-selected .region-title{font-weight:500}.region.has-selected:not(.is-open) .region-name{color:var(--brand-deep)}
+.region-rows{display:flex;flex-direction:column;margin:0 0 8px 10px}
 .structure-option{flex:1;min-width:0;hyphens:auto;overflow-wrap:break-word;font-size:13px;line-height:1.35;padding:7px 8px;text-align:left;color:var(--text-2);border-radius:var(--radius-s)}.structure-option:hover{background:var(--surface-2);color:var(--text)}
 .structure-pair{display:flex;align-items:center;gap:4px;border-radius:var(--radius-s);padding-right:4px}
 .side{width:28px;height:28px;border-radius:50%;font-size:12px;font-weight:500;color:var(--text-2);background:var(--surface-2);flex-shrink:0}.side:hover{background:var(--surface-3);color:var(--text)}
@@ -139,6 +142,13 @@ body.inspector-collapsed:not(.presenting) .tool-rail{right:46px}
 .view-bottom{position:absolute;left:calc(16px + var(--inset-left,0px));right:calc(14px + var(--inset-right,0px));bottom:calc(16px + var(--inset-bottom,0px));display:flex;align-items:center;justify-content:space-between;gap:10px;pointer-events:none}.view-bottom button{pointer-events:auto}
 .navigation-hint{display:flex;align-items:center;gap:8px;color:var(--v-muted);font-size:13px;transition:opacity .4s}.navigation-hint.is-done{opacity:0}
 .zoom-controls button{width:36px;height:34px;display:grid;place-items:center;border-radius:var(--pill);color:var(--v-text)}.zoom-controls button:hover{background:#ffffff1a}.zoom-controls svg{width:17px;height:17px}
+/* Pieza elegida cuando la ficha no está a la vista; sin pieza, explica los gestos */
+.pick-card{position:absolute;z-index:3;left:calc((100% + var(--inset-left,0px) - var(--inset-right,0px))/2);transform:translateX(-50%);bottom:calc(70px + var(--inset-bottom,0px));width:min(380px,calc(100% - 28px - var(--inset-left,0px) - var(--inset-right,0px)));height:62px;display:flex;align-items:center;gap:12px;padding:0 9px;border-radius:var(--radius-l);background:var(--v-panel);color:var(--v-text)}
+.pick-text{flex:1;min-width:0;display:flex;flex-direction:column}.pick-text strong{font-size:15px;font-weight:500;line-height:1.22;color:#fff}.pick-text small{font-size:13px;line-height:1.35;color:var(--v-muted)}
+.pick-text strong{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}.pick-text small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pick-symbol{width:36px;height:36px;display:grid;place-items:center;flex-shrink:0;color:#fff}.pick-symbol svg{width:26px;height:26px}
+#open-card{height:44px;padding:0 18px;border-radius:var(--pill);background:#fff;color:#171717;font-size:14px;font-weight:500;white-space:nowrap;flex-shrink:0}#open-card:hover{background:var(--fill);color:#fff}
+.pick-card:not([hidden])~.view-bottom .navigation-hint{display:none}
 .model-labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 .leaders{position:absolute;inset:0;width:100%;height:100%;stroke-width:1.2}.leaders path{stroke:#C3CDDA;opacity:.6}.leaders circle{fill:#fff;stroke:var(--viewer);stroke-width:1.5}
 .leaders .active path{stroke:var(--brand);opacity:1;stroke-width:1.6}.leaders .active circle{fill:var(--brand);stroke:#fff}
@@ -154,7 +164,7 @@ body.inspector-collapsed:not(.presenting) .tool-rail{right:46px}
 @keyframes quarter{to{transform:rotate(180deg)}}
 /* Corte: barra baja, para no tapar la parte del modelo que se está cortando */
 .clip-bar,.measure-toast{--ring:var(--brand-text);background:var(--surface);color:var(--text);border-radius:var(--radius-l)}
-.clip-bar{position:absolute;z-index:4;left:calc((100% + var(--inset-left,0px) - var(--inset-right,0px))/2);transform:translateX(-50%);bottom:calc(70px + var(--inset-bottom,0px));width:min(620px,calc(100% - 32px - var(--inset-left,0px) - var(--inset-right,0px)));display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding:10px 12px}
+.clip-bar{position:absolute;z-index:4;left:calc((100% + var(--inset-left,0px) - var(--inset-right,0px))/2);transform:translateX(-50%);bottom:calc(70px + var(--dock,0px) + var(--inset-bottom,0px));width:min(620px,calc(100% - 32px - var(--inset-left,0px) - var(--inset-right,0px)));display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding:10px 12px}
 .clip-slider{flex:1 1 110px;display:flex;align-items:center;gap:10px}.clip-slider input{flex:1;min-width:0;margin:0}.clip-slider output{min-width:42px;text-align:right;font-size:13px;font-variant-numeric:tabular-nums}
 .clip-bar .check-label{margin:0;white-space:nowrap}.clip-bar p{width:100%;font-size:13px;line-height:1.4;color:var(--text-2);padding-left:4px}.clip-bar>button{width:34px;height:34px;display:grid;place-items:center;border-radius:50%;color:var(--text-2)}.clip-bar>button:hover{background:var(--surface-3);color:var(--text)}.clip-bar>button svg{width:19px;height:19px}
 .segmented{display:flex;background:var(--surface-2);border-radius:var(--pill);padding:3px;gap:2px}.segmented button{font-size:13px;flex:1;height:32px;padding:0 13px;border-radius:var(--pill);color:var(--text-2)}.segmented button.active{background:var(--active);color:var(--text);font-weight:500;box-shadow:var(--lift)}
@@ -172,6 +182,12 @@ body.inspector-collapsed:not(.presenting) .tool-rail{right:46px}
 .structure-badge svg{width:18px;height:18px;color:color-mix(in srgb,var(--structure-color,var(--brand)) 62%,var(--text))}
 .organ-title{font-size:30px;font-weight:500;line-height:1.1;letter-spacing:-.04em;margin:12px 0 4px;color:var(--text);text-wrap:balance}
 .latin-name{font-size:16px;color:var(--text-2);line-height:1.4}.latin-name:empty{display:none}
+/* Ficha sin pieza elegida: invitación y por dónde empezar */
+.welcome{padding:10px 0 20px}.welcome-symbol{width:64px;height:64px;display:grid;place-items:center;border-radius:var(--radius-l);background:var(--brand-soft);color:var(--brand-text)}.welcome-symbol svg{width:38px;height:38px}
+.welcome h2{font-size:30px;font-weight:500;line-height:1.12;letter-spacing:-.04em;margin:18px 0 10px;text-wrap:balance}.welcome p{font-size:14px;line-height:1.6;color:var(--text-2)}
+.welcome h3{font-size:16px;font-weight:500;letter-spacing:-.02em;margin:26px 0 10px}
+.starter-list{display:grid;grid-template-columns:1fr 1fr;gap:10px}.starter-list button{display:flex;flex-direction:column;text-align:left;border-radius:var(--radius-l);overflow:hidden;background:var(--surface-2);color:var(--text)}
+.starter-list img{width:100%;height:auto;aspect-ratio:640/440;object-fit:contain;background:radial-gradient(ellipse at 50% 42%,#3A4351 0%,#242A34 60%,var(--viewer) 100%);transition:filter .2s}.starter-list span{font-size:14px;font-weight:500;line-height:1.3;padding:11px 12px 12px}.starter-list button:hover{background:var(--fill);color:#fff}
 .organ-figure{margin:16px 0 0}
 .organ-diagram{width:100%;aspect-ratio:640/440;border-radius:var(--radius-l) var(--radius-l) 0 0;background:radial-gradient(ellipse at 50% 42%,#3A4351 0%,#242A34 60%,var(--viewer) 100%);display:block;overflow:hidden;cursor:zoom-in;position:relative}
 .organ-diagram img{width:100%;height:100%;object-fit:contain;display:block}.organ-diagram img,.location img{transition:opacity .2s,transform .35s var(--curve)}img.is-loading{opacity:0}
@@ -255,7 +271,8 @@ body.presenting .anatomy-label{font-size:17px;padding:8px 18px}body.presenting .
 
 /* Adaptable */
 @media(min-width:1650px){body{--sw:310px;--iw:366px}.organ-title{font-size:34px}}
-@media(max-width:1250px){body{--sw:272px;--iw:306px}.navigation-hint{display:none}.organ-title{font-size:27px}}
+@media(max-width:1250px){body{--sw:272px;--iw:306px}.organ-title,.welcome h2{font-size:27px}}
+@media(max-width:1180px){.navigation-hint{display:none}}
 @media(max-width:1060px){body{--sw:270px;--iw:270px}.view-presets button{padding:0 10px}.export-button>span:last-child{display:none}.export-button{width:44px;padding:0}.brand{padding:0 8px 0 16px}}
 @media(max-width:900px){
   .topbar{height:64px;grid-template-columns:auto minmax(0,1fr) auto;padding:0 14px;background:radial-gradient(closest-side,rgb(242 68 5/var(--aura)),rgb(242 68 5/calc(var(--aura)*.3)) 55%,transparent) 50% -170px/900px 300px no-repeat,var(--bg)}.brand{padding:0}
@@ -267,18 +284,18 @@ body.presenting .anatomy-label{font-size:17px;padding:8px 18px}body.presenting .
   .mobile-nav{display:flex;gap:2px;position:fixed;bottom:10px;left:50%;transform:translateX(-50%);width:min(380px,calc(100% - 20px));height:60px;padding:5px;z-index:25;border-radius:var(--pill);background:var(--surface-2)}
   .mobile-nav button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:12px;line-height:1.2;color:var(--text-2);border-radius:var(--pill)}.mobile-nav svg{width:19px;height:19px}
   .mobile-nav button.active{color:var(--text);font-weight:500;background:var(--active);box-shadow:var(--lift)}.mobile-nav button.active svg{color:var(--brand-text)}
-  #toast{bottom:82px}.system-children{max-height:none}
+  #toast{bottom:82px}
 }
-@media(max-width:720px){.viewport-top{top:14px;left:calc(14px + var(--inset-left,0px));gap:10px;max-width:calc(100% - 28px)}.viewport-heading h2{font-size:20px}.viewport-heading p{font-size:13px}.view-bottom{left:calc(10px + var(--inset-left,0px));right:calc(10px + var(--inset-right,0px));bottom:calc(10px + var(--inset-bottom,0px))}.tool-rail{right:calc(8px + var(--inset-right,0px))}.clip-bar{bottom:calc(60px + var(--inset-bottom,0px));width:calc(100% - 20px - var(--inset-left,0px) - var(--inset-right,0px))}}
+@media(max-width:720px){.viewport-top{top:14px;left:calc(14px + var(--inset-left,0px));gap:10px;max-width:calc(100% - 28px)}.viewport-heading h2{font-size:20px}.viewport-heading p{font-size:13px}.view-bottom{left:calc(10px + var(--inset-left,0px));right:calc(10px + var(--inset-right,0px));bottom:calc(10px + var(--inset-bottom,0px))}.tool-rail{right:calc(8px + var(--inset-right,0px))}.pick-card{bottom:calc(62px + var(--inset-bottom,0px))}.clip-bar{bottom:calc(62px + var(--dock,0px) + var(--inset-bottom,0px));width:calc(100% - 20px - var(--inset-left,0px) - var(--inset-right,0px))}}
 @media(max-width:600px){
   .topbar{height:60px;padding:0 10px}.app-grid{height:calc(100dvh - 140px)}.brand-text{display:none}.brand .iest-a{display:block}
-  .workspace-tabs{margin-left:8px;height:42px}.workspace-tabs svg{display:none}.workspace-tabs button{padding:0 13px}.header-actions{gap:5px}.icon-button,.export-button{width:40px;height:40px;min-height:40px}
+  .workspace-tabs{margin-left:2px}.workspace-tabs svg{display:none}.header-actions{gap:3px}
   body .sidebar.mobile-open{left:0;width:100%;max-width:none;border-radius:0;box-shadow:none}
   /* La ficha sube desde abajo y deja a la vista el modelo */
   body .inspector.mobile-open{top:auto;left:0;right:0;width:100%;max-width:none;height:54%;padding:8px 16px 0;border-radius:18px 18px 0 0;box-shadow:0 -8px 30px rgba(0,0,0,.25)}.inspector .collapse-button svg{transform:rotate(90deg)}
-  .view-presets button{padding:0 11px}.anatomy-label{font-size:12px;padding:4px 10px}
-  .tool{width:38px;height:38px}.camera-views button{padding:0 11px}
-  .viewport:has(~.inspector.mobile-open) .tool-rail,.viewport:has(~.inspector.mobile-open) .view-bottom,.viewport:has(~.inspector.mobile-open) .view-presets{display:none}
+  .anatomy-label{font-size:12px;padding:4px 10px}
+  .viewport:has(~.inspector.mobile-open) .tool-rail,.viewport:has(~.inspector.mobile-open) .view-bottom,.viewport:has(~.inspector.mobile-open) :is(.view-presets,.viewport-heading){display:none}
+  .viewport:has(#clip-panel:not([hidden])) .tool-rail{top:calc((100% - var(--dock,0px) - 120px)/2)}
   .clip-bar p{display:none}.clip-bar .segmented{order:1;flex:1}.clip-bar .clip-slider{order:3;flex-basis:55%}.clip-bar .check-label{order:4}.clip-bar>button{order:2}
   .viewport:has(~.inspector.mobile-open) .clip-bar{bottom:calc(10px + var(--inset-bottom,0px))}
   .measure-toast{font-size:13px}.measure-toast svg{display:none}.shortcuts{grid-template-columns:1fr}dialog{padding:18px 20px 22px}dialog h2{font-size:24px}
@@ -286,4 +303,22 @@ body.presenting .anatomy-label{font-size:17px;padding:8px 18px}body.presenting .
 @media(max-width:700px){.presenter-caption{left:12px;right:56px;top:72px;max-width:none;padding:14px 16px}.presenter-text{font-size:15px}.presenter-controls{right:12px;top:12px}body.presenting .anatomy-label{font-size:12px;padding:6px 11px}}
 /* Ventanas bajas: la barra sube para no tocar el zoom */
 @media(max-height:620px){body:not(.presenting) .tool-rail{top:14px;transform:none}}
+/* Dedos: todo lo que se toca mide al menos 44 px. El dibujo conserva su tamaño; crece el área que responde. */
+@media(max-width:900px),(pointer:coarse){
+  .workspace-tabs,.view-presets,.camera-views,.zoom-controls,.sheet-number,.thumb-views,.segmented{padding:0;gap:0}.sheet-number,.thumb-views,.workspace-tabs{height:44px}
+  :is(.workspace-tabs,.view-presets,.camera-views,.zoom-controls,.sheet-number,.thumb-views,.segmented) button{height:44px;border:4px solid transparent;background-clip:padding-box!important;box-shadow:none}
+  .workspace-tabs button{padding:0 10px}.view-presets button,.camera-views button{padding:0 8px}.segmented button{padding:0 9px}.zoom-controls button,.sheet-number button{width:44px}
+  .tool-rail{padding:0;gap:0}.tool{width:44px;height:44px;border:3px solid transparent;background-clip:padding-box!important}
+  .icon-button,.export-button{width:44px;height:44px;min-height:44px}.pill{height:44px}.brand{min-width:44px;min-height:44px}
+  .anatomy-label:after{content:'';position:absolute;inset:-9px -2px}
+  .search-box{height:48px}#search-clear,.section-heading button,.system-toggle,.collapse-button,.sidebar-bottom button,.clip-bar>button,#close-dialog{width:44px;height:44px}
+  .solo{min-height:44px;border:5px solid transparent;background-clip:padding-box!important;padding:0 12px}.region-title,.structure-option{min-height:44px}
+  .side{width:44px;height:44px;border:6px solid transparent;background-clip:padding-box!important}.structure-pair{gap:0;padding-right:0}
+  .related-list button{min-height:44px;padding:6px 16px 6px 13px;border-radius:22px}.reference-link,.text-button,.clip-bar .check-label,.share-check{min-height:44px}
+  .presenter-controls>button:not(.present-exit){width:44px;height:44px}.present-exit{height:44px}#toast-action{min-height:44px;margin:-10px -12px -10px 0;padding:0 14px}.measure-toast button{min-height:44px;margin:-10px -8px -10px 0;padding:0 10px}
+  input[type=range]{height:44px;margin:0}.exploded-panel p{margin-top:-4px}
+}
+@media(max-width:600px){.workspace-tabs button{padding:0 8px}.view-presets button{padding:0 7px}.camera-views button{padding:0 6px;font-size:12.5px}}
+/* En los teléfonos más angostos el acercamiento queda en el gesto de dos dedos */
+@media(max-width:384px){.header-actions{gap:0}.workspace-tabs button{padding:0 5px;font-size:13.5px}#zoom-out,#zoom-in{display:none}.view-presets button{padding:0 3px}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}.loader-glyph{animation:none}}

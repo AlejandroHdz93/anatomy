@@ -2,13 +2,13 @@ import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {clamp, distanceMM, sectionPlane} from './core.js';
-import {materialFor, ghostFor, studioEnvironment, addLights} from './materials.js';
+import {materialFor, ghostFor, studioEnvironment, addLights, PICK} from './materials.js';
 import {refine, subdivide, principalAxis} from './geometry.js';
 import {separate, partColors} from './tissues.js';
 import {specimens, specimenParts} from './specimens.js';
 
 const V=(a)=>new THREE.Vector3(...a);
-const GLOW={selected:new THREE.Color(0xF24405),hover:new THREE.Color(0xbfd6e6)};
+const MUTED='#4d5666';
 const asset=name=>new URL(`../assets/models/${name}`,import.meta.url);
 
 function toGeometry(mesh){
@@ -46,7 +46,7 @@ export class AnatomyViewer {
     this.layers={};this.hidden=new Set();this.selected=null;this.isolated=null;this.spotlight=null;this.explode=0;this.measuring=false;this.measurePoints=[];
     this.clip={enabled:false,axis:'x',percent:50,flipped:false};this.dirty=true;this.frameTimes=[];this.hover=null;
     this.sharp=this.draft=Math.min(devicePixelRatio,1.6);this.strain=[];this.strainBefore=0;this.restUntil=0;this.movedAt=0;
-    this.inset={left:0,right:0,top:0,bottom:0};this.extent=new THREE.Box3();this.reduced=matchMedia('(prefers-reduced-motion:reduce)').matches;
+    this.inset={left:0,right:0,top:0,bottom:0};this.dock=0;this.extent=new THREE.Box3();this.reduced=matchMedia('(prefers-reduced-motion:reduce)').matches;
     this.scene=new THREE.Scene();
     this.renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,powerPreference:'high-performance',preserveDrawingBuffer:true});
     this.renderer.setPixelRatio(this.sharp);configureRenderer(this.renderer);this.renderer.localClippingEnabled=true;
@@ -57,7 +57,8 @@ export class AnatomyViewer {
     this.controls=new OrbitControls(this.camera,this.renderer.domElement);
     Object.assign(this.controls,{enableDamping:!this.reduced,dampingFactor:.085,minDistance:.1,maxDistance:8,rotateSpeed:.62,zoomSpeed:.9,panSpeed:.65,autoRotateSpeed:.65});
     this.controls.target.set(0,.0,0);this.camera.position.set(.10,.02,4.25);this.controls.update();
-    this.controls.addEventListener('change',()=>this.dirty=true);this.controls.addEventListener('start',()=>{this.tween=null;this.touched=true;this.callbacks.interact?.();});
+    // Tocar una pieza no es mover la cámara: solo cuenta como encuadre propio si la vista cambió de verdad.
+    this.controls.addEventListener('change',()=>{this.dirty=true;if(this.gripping)this.touched=true;});this.controls.addEventListener('start',()=>{this.tween=null;this.gripping=true;this.callbacks.interact?.();});
     this.key=addLights(this.scene);this.key.castShadow=true;this.key.shadow.mapSize.set(2048,2048);this.keyDirection=this.key.position.clone().normalize();
     this.scene.environment=studioEnvironment(this.renderer);this.scene.environmentIntensity=.62;
     const grid=new THREE.GridHelper(3,30,0x5d7486,0x3e5262);grid.position.y=-.882;grid.material.transparent=true;grid.material.opacity=.10;
@@ -170,13 +171,15 @@ export class AnatomyViewer {
     aimShadow(this.key,this.keyDirection,this.extent.getCenter(new THREE.Vector3()),radius,this.key.shadow.mapSize.x);this.renderer.shadowMap.needsUpdate=true;this.dirty=true;
   }
 
-  select(id){if(!this.meshes.has(id))return;this.selected=id;if(this.spotlight&&this.spotlight!==id){this.spotlight=id;this.applyVisibility();}this.highlight();this.dirty=true;}
-  // El realce es un contorno de luz: conserva el color natural de la pieza.
+  // Con null no queda ninguna pieza elegida.
+  select(id){if(id!==null&&!this.meshes.has(id))return;this.selected=id;if(this.spotlight&&this.spotlight!==id){this.spotlight=id;this.applyVisibility();}this.highlight();this.dirty=true;}
+  // La pieza elegida se pinta de naranja claro entre las demás. Aislada o enfocada ya destaca sola: ahí conserva su color natural.
+  // En los lóbulos el color identifica a cada uno: el elegido conserva el suyo y los demás se apagan. El cursor deja un contorno de luz.
   highlight(){
-    for(const [id,mesh] of this.meshes){const u=mesh.userData.tissue.userData.uniforms,on=id===this.selected&&!this.isolated,over=id===this.hover&&!this.isolated;u.uGlow.value.copy(on?GLOW.selected:GLOW.hover);u.uGlowPower.value=on?this.spotlight===id?.45:1.15:over?.5:0;if(mesh.userData.ghost)mesh.userData.ghost.uniforms.lift.value=over?1:0;}
+    for(const [id,mesh] of this.meshes){const u=mesh.userData.tissue.userData.uniforms,on=id===this.selected&&this.framed!==id,over=id===this.hover&&!on&&!this.isolated,lobe=!!this.items.get(id).specimen;u.uPick.value.set(lobe?MUTED:PICK);u.uPicked.value=lobe?this.selected&&id!==this.selected&&!this.framed?.62:0:on?.82:0;u.uGlowPower.value=over?.5:0;if(mesh.userData.ghost)mesh.userData.ghost.uniforms.lift.value=over?1:0;}
   }
   flash(id,color){
-    const mesh=this.meshes.get(id);if(!mesh)return;const u=mesh.userData.tissue.userData.uniforms;u.uGlow.value.set(color);u.uGlowPower.value=2.4;this.dirty=true;
+    const mesh=this.meshes.get(id);if(!mesh)return;const u=mesh.userData.tissue.userData.uniforms;u.uPick.value.set(color);u.uPicked.value=.9;u.uGlowPower.value=0;this.dirty=true;
     clearTimeout(this.flashTimer);this.flashTimer=setTimeout(()=>{this.highlight();this.dirty=true;},1100);
   }
   setExplode(percent){
@@ -195,19 +198,19 @@ export class AnatomyViewer {
   }
 
   // La cámara rodea el modelo en vez de atravesarlo.
-  cameraTo(position,target,duration=750){
+  cameraTo(position,target,duration=750){this.gripping=false;
     const from=new THREE.Spherical().setFromVector3(this.camera.position.clone().sub(this.controls.target)),to=new THREE.Spherical().setFromVector3(position.clone().sub(target));
     let turn=to.theta-from.theta;turn-=Math.round(turn/(2*Math.PI))*2*Math.PI;
     this.tween={start:performance.now(),duration:this.reduced?0:duration,from,to,turn,fromTarget:this.controls.target.clone(),toTarget:target.clone()};this.dirty=true;
   }
   // Encuadra una pieza, o todo lo visible, dentro del área que dejan libre los controles.
-  fit(id=null){
+  fit(id=null,facing=null){
     if(!id&&this.spotlight){this.spotlight=null;this.applyVisibility();}
     this.controls.autoRotate=false;this.touched=false;const mesh=id&&this.meshes.get(id),w=this.host.clientWidth||1,h=this.host.clientHeight||1,i=this.inset,narrow=w-i.left-i.right<720;
-    const top=narrow?(w<600?124:142):mesh?96:46,bottom=narrow?70:mesh?84:70;
+    const top=i.bottom?66:narrow?(w<600?124:142):mesh?96:46,bottom=i.bottom?36:(narrow?70:mesh?84:70)+this.dock;
     const freeW=Math.max(.25,(w-i.left-i.right-(mesh?200:this.specimen?w<600?w*.34:330:110))/w),freeH=Math.max(.2,(h-i.top-i.bottom-top-bottom)/h);
     const box=mesh?this.boxOf(mesh):this.extent.isEmpty()?new THREE.Box3(V(this.bounds[0]),V(this.bounds[1])):this.extent.clone(),center=box.getCenter(new THREE.Vector3()),size=box.getSize(new THREE.Vector3());
-    const dir=mesh?this.camera.position.clone().sub(this.controls.target).normalize():new THREE.Vector3(.1,.02,4.25).normalize();
+    const dir=facing?facing.clone().normalize():mesh?this.camera.position.clone().sub(this.controls.target).normalize():new THREE.Vector3(.1,.02,4.25).normalize();
     const right=new THREE.Vector3(dir.z,0,-dir.x).normalize(),up=new THREE.Vector3().crossVectors(dir,right).normalize();
     const span=a=>Math.abs(a.x)*size.x+Math.abs(a.y)*size.y+Math.abs(a.z)*size.z;
     const t=Math.tan(THREE.MathUtils.degToRad(this.camera.fov/2)),distance=clamp(Math.max(span(up)/(2*t*freeH),span(right)/(2*t*this.camera.aspect*freeW))+span(dir)*.35,.12,7.5)*(mesh&&!this.isolated&&this.spotlight===id?1.45:1);
@@ -215,9 +218,62 @@ export class AnatomyViewer {
     center.addScaledVector(up,(top-bottom)/h*t*distance);
     this.cameraTo(center.clone().addScaledVector(dir,distance),center);this.host.dataset.focus=id||'body';
   }
+  // Vuelve a encuadrar lo mismo, desde el mismo ángulo, cuando cambia el espacio libre.
+  refit(){const {position,target}=this.destination();this.fit(this.framed,position.sub(target));}
   setView(view){const target=this.controls.target.clone(),d=this.camera.position.distanceTo(target),dir={front:[0,0,1],back:[0,0,-1],side:[this.specimen&&/derech[oa]$/i.test(this.items.get(this.selected)?.name)?-1:1,0,0]}[view];this.cameraTo(target.clone().addScaledVector(V(dir),d),target);this.host.dataset.view=view;}
   zoom(factor){const direction=this.camera.position.clone().sub(this.controls.target),distance=clamp(direction.length()*factor,.1,8);this.cameraTo(this.controls.target.clone().add(direction.setLength(distance)),this.controls.target,260);}
   setAutoRotate(on){this.controls.autoRotate=on;this.dirty=true;}
+  // Dónde va a quedar la cámara: si todavía se está moviendo, cuenta el final del recorrido.
+  destination(){
+    const t=this.tween;if(!t)return {position:this.camera.position.clone(),target:this.controls.target.clone()};
+    return {position:new THREE.Vector3().setFromSpherical(t.to).add(t.toTarget),target:t.toTarget.clone()};
+  }
+  // ¿La pieza cae dentro de lo que dejan libre los controles, y a un tamaño que se distinga?
+  inFrame(id,{position,target}){
+    const mesh=this.meshes.get(id),cam=this.camera.clone(),w=this.host.clientWidth,h=this.host.clientHeight,i=this.inset;cam.position.copy(position);cam.lookAt(target);cam.updateMatrixWorld();
+    const box=this.boxOf(mesh),center=box.getCenter(new THREE.Vector3()),radius=box.getSize(new THREE.Vector3()).length()/2,p=center.clone().project(cam);if(p.z>1)return false;
+    const x=(p.x*.5+.5)*w,y=(-p.y*.5+.5)*h,size=radius/center.distanceTo(position)/Math.tan(THREE.MathUtils.degToRad(cam.fov/2))*h/2;
+    return x>i.left+20&&x<w-i.right-20&&y>i.top+40&&y<h-i.bottom-40&&size>4&&size<h*.42;
+  }
+  // Qué parte de una pieza se ve desde un punto, de 0 a 1. La tarjeta gráfica la dibuja en pequeño dos veces,
+  // sola y con las demás delante, y se comparan los puntos que quedan a la vista.
+  sight(id,from){
+    const mesh=this.meshes.get(id);if(!mesh?.visible)return 0;const size=128,r=this.renderer;
+    const probe=this.probe||={target:new THREE.WebGLRenderTarget(size,size),camera:new THREE.PerspectiveCamera(20,1,.01,40),flat:new THREE.MeshBasicMaterial({color:0xffffff,side:THREE.DoubleSide}),pixels:new Uint8Array(size*size*4)};
+    const box=this.boxOf(mesh),center=box.getCenter(new THREE.Vector3()),radius=Math.max(.004,box.getSize(new THREE.Vector3()).length()/2),distance=Math.max(from.distanceTo(center),radius*1.05);
+    probe.camera.position.copy(from);probe.camera.fov=THREE.MathUtils.radToDeg(2*Math.asin(Math.min(.95,radius/distance)));probe.camera.up.set(0,1,0);probe.camera.lookAt(center);probe.camera.updateProjectionMatrix();probe.camera.updateMatrixWorld();
+    // Las capas translúcidas no tapan. Se guarda la visibilidad de todo para dejar la escena como estaba.
+    const shown=[...this.meshes.values()].filter(m=>m.visible),state=this.scene.children.map(o=>[o,o.visible]),shadows=r.shadowMap.needsUpdate,clear=r.getClearAlpha();
+    for(const o of [...this.floor,this.measureGroup])o.visible=false;for(const m of shown)m.visible=false;
+    probe.flat.clippingPlanes=this.clip.enabled?[this.clipPlane]:[];r.shadowMap.needsUpdate=false;r.setClearAlpha(0);this.scene.overrideMaterial=probe.flat;r.setRenderTarget(probe.target);
+    const count=()=>{r.readRenderTargetPixels(probe.target,0,0,size,size,probe.pixels);let n=0;for(let k=0;k<probe.pixels.length;k+=4)if(probe.pixels[k]>127)n++;return n;};
+    probe.flat.color.set(0xffffff);mesh.visible=true;r.render(this.scene,probe.camera);const whole=count();let seen=0;
+    if(whole){
+      mesh.visible=false;for(const m of shown)m.visible=m!==mesh&&m.userData.tissue.opacity>.5;probe.flat.color.set(0);r.render(this.scene,probe.camera);
+      for(const m of shown)m.visible=m===mesh;probe.flat.color.set(0xffffff);r.autoClear=false;r.render(this.scene,probe.camera);r.autoClear=true;seen=count();
+    }
+    r.setRenderTarget(null);r.setClearAlpha(clear);this.scene.overrideMaterial=null;r.shadowMap.needsUpdate=shadows;for(const m of shown)m.visible=true;for(const [o,visible] of state)o.visible=visible;this.dirty=true;
+    return whole?seen/whole:0;
+  }
+  // ¿El plano de corte se llevó la pieza entera?
+  cutAway(id){
+    if(!this.clip.enabled||this.isolated)return false;const {min,max}=this.boxOf(this.meshes.get(id));
+    for(let i=0;i<8;i++)if(this.clipPlane.distanceToPoint(new THREE.Vector3(i&1?max.x:min.x,i&2?max.y:min.y,i&4?max.z:min.z))>0)return false;return true;
+  }
+  // Señala una pieza en su lugar. Si ya se ve, la cámara no se mueve; si asoma por otro lado, el modelo gira hasta ahí;
+  // si está dentro del cuerpo y desde ningún lado se ve al menos la mitad, aparece como en una radiografía. Nunca esconde a las demás.
+  reveal(id){
+    if(!this.meshes.has(id))return;if(this.isolated){this.fit(id);return;}
+    // Al dejar el acercamiento de otra pieza se vuelve al cuerpo completo, para no perder el lugar.
+    const close=!!this.spotlight;if(close){this.spotlight=null;this.applyVisibility();}
+    if(this.items.get(id).system==='skin'){this.fit();return;}
+    const place=this.destination(),framed=!close&&this.inFrame(id,place),now=place.position.clone().sub(place.target),seen=framed?this.sight(id,place.position):0;if(seen>=.45)return;
+    const center=this.boxOf(this.meshes.get(id)).getCenter(new THREE.Vector3());
+    // De frente y de espaldas primero: son las vistas de un atlas. Los lados solo cuando muestran bastante más.
+    const views=[[0,0,1],[0,0,-1],[1,0,0],[-1,0,0]].map((d,k)=>{const facing=V(d),value=this.sight(id,center.clone().addScaledVector(facing,3));return {facing,value,score:value-(k>1?.2:k?.05:0)};}).sort((a,b)=>b.score-a.score),best=views[0];
+    if(best.value<.5){this.focus(id);return;}
+    if(framed)this.cameraTo(place.target.clone().addScaledVector(best.facing,now.length()),place.target);else this.fit(null,best.facing);
+  }
   // Encuadra una pieza sin sacarla de su sitio: lo que la rodea se ve como en una radiografía.
   focus(id){if(!this.isolated)this.spotlight=id;this.applyVisibility();this.fit(id);}
   isolate(id){this.isolated=this.isolated===id?null:id;this.applyVisibility();this.fit(this.isolated);}
@@ -232,14 +288,20 @@ export class AnatomyViewer {
     const hits=this.raycaster.intersectObjects(candidates,false).filter(h=>!this.clip.enabled||this.clipPlane.distanceToPoint(h.point)>=0);
     return hits.find(h=>h.object.userData.structureId===this.spotlight)||hits[0];
   }
+  // Un dedo es menos preciso que el cursor: si el toque cae junto a una pieza delgada, cuenta la más cercana.
+  hitNear(event){
+    const direct=this.hit(event);if(direct)return direct;
+    for(const reach of event.pointerType==='touch'?[8,16]:[4])for(let i=0;i<8;i++){const a=i*Math.PI/4,near=this.hit({clientX:event.clientX+Math.cos(a)*reach,clientY:event.clientY+Math.sin(a)*reach});if(near)return near;}
+    return null;
+  }
   bindPointer(){
     let down=null,lastHover=0;const active=new Set(),canvas=this.renderer.domElement;
     const leave=()=>{this.callbacks.hover?.(null);if(this.hover){this.hover=null;this.highlight();this.dirty=true;}};
     canvas.addEventListener('pointerdown',e=>{active.add(e.pointerId);down=active.size===1?{x:e.clientX,y:e.clientY,id:e.pointerId}:null;});
     canvas.addEventListener('pointercancel',e=>{active.delete(e.pointerId);down=null;});
     canvas.addEventListener('pointerup',e=>{
-      active.delete(e.pointerId);if(!down||e.button!==0)return;const clicked=down.id===e.pointerId&&Math.hypot(e.clientX-down.x,e.clientY-down.y)<5;down=null;if(!clicked)return;
-      const hit=this.hit(e);if(!hit)return;if(this.measuring)this.addMeasure(hit);else this.callbacks.select?.(hit.object.userData.structureId,'model');
+      active.delete(e.pointerId);if(!down||e.button!==0)return;const clicked=down.id===e.pointerId&&Math.hypot(e.clientX-down.x,e.clientY-down.y)<(e.pointerType==='touch'?9:5);down=null;if(!clicked)return;
+      const hit=this.measuring?this.hit(e):this.hitNear(e);if(this.measuring){if(hit)this.addMeasure(hit);}else this.callbacks.select?.(hit?.object.userData.structureId||null,'model');
     });
     canvas.addEventListener('dblclick',e=>{if(this.measuring)return;const hit=this.hit(e);if(hit){this.callbacks.select?.(hit.object.userData.structureId,'model');this.fit(hit.object.userData.structureId);}});
     canvas.addEventListener('pointermove',e=>{
@@ -370,6 +432,6 @@ export class AnatomyViewer {
   dispose(){
     cancelAnimationFrame(this.raf);clearTimeout(this.flashTimer);this.resizeObserver.disconnect();document.removeEventListener('visibilitychange',this.visibilityHandler);this.controls.dispose();
     for(const {userData} of this.meshes.values()){userData.tissue.dispose();userData.ghost?.dispose();}
-    this.scene.traverse(m=>{m.geometry?.dispose();if(m.material)for(const mat of [m.material].flat())mat.dispose();});this.thumb?.renderer.dispose();this.renderer.dispose();
+    this.scene.traverse(m=>{m.geometry?.dispose();if(m.material)for(const mat of [m.material].flat())mat.dispose();});this.thumb?.renderer.dispose();this.probe?.target.dispose();this.probe?.flat.dispose();this.renderer.dispose();
   }
 }

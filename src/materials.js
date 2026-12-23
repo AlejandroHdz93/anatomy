@@ -11,6 +11,8 @@ const byId={
   'right-kidney':'#853f36','left-kidney':'#853f36','right-ureter':'#dab590','left-ureter':'#dab590',bladder:'#d59c88',
   'skeletal-other':'#c3d2d8'
 };
+// Color con el que se pinta la pieza elegida: el naranja de la identidad, aclarado.
+export const PICK='#ff6d2e';
 // Carácter de cada tejido. cells: tamaño del grano respecto a la pieza; bump: relieve; mottle: variación de color;
 // tint: color de las vetas; cavity: color de los huecos; cut: color de la superficie de corte.
 const tissue={
@@ -62,7 +64,7 @@ varying vec4 vPart;
 #else
 const vec4 vPart=vec4(0.);
 #endif
-uniform vec3 uTint,uCavity,uCut,uAxis,uCenter,uGlow;uniform vec4 uGrain;uniform float uHalf,uFiber,uTendon,uGlowPower,uSection,uVeil;
+uniform vec3 uTint,uCavity,uCut,uAxis,uCenter,uGlow,uPick;uniform vec4 uGrain;uniform float uHalf,uFiber,uTendon,uGlowPower,uPicked,uSection,uVeil;
 float hash3(vec3 p){p=fract(p*.1031);p+=dot(p,p.zyx+31.32);return fract((p.x+p.y)*p.z);}
 // Ruido de valor con derivada analítica: una sola evaluación da color y relieve.
 vec4 noised(vec3 x){vec3 i=floor(x),w=x-i,u=w*w*(3.-2.*w),du=6.*w*(1.-w);
@@ -85,6 +87,8 @@ const fragmentColor=`#include <color_fragment>
  // Los músculos alargados terminan en tendón, más claro y nacarado.
  float ends=smoothstep(.76,.99,abs(along)/uHalf+(broad-.5)*.12+(fine.x-.5)*.10*fineFade);
  diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.80,.69,.57),ends*uTendon);
+ // La pieza elegida se pinta de un solo color y conserva su relieve, sin brillos añadidos.
+ diffuseColor.rgb=mix(diffuseColor.rgb,uPick*(.88+.24*broad),uPicked);
  hollow=smoothstep(.04,.80,vAo);
  diffuseColor.rgb*=mix(uCavity*1.15+.10,vec3(1.),hollow);
 }`;
@@ -106,7 +110,7 @@ const fragmentOut=`
  outgoingLight+=uGlow*uGlowPower*(.05+1.25*rim*rim*rim);
  diffuseColor.a*=mix(1.,.16+1.5*rim*rim,uVeil);
  // Cara de corte: en lugar de ver el interior hueco de la malla se pinta una sección maciza ilustrativa.
- if(uSection>.5&&!gl_FrontFacing){vec4 s=noised(vP*uGrain.x*1.6);float pores=mix(1.,smoothstep(.16,.44,s.x)*.45+.60,min(1.,uGrain.w+.12)*(1.-smoothstep(.5,1.4,length(fwidth(vP))*uGrain.x*1.6)));outgoingLight=mix(uCut,vPart.rgb*.8,vPart.a)*pores*.92;diffuseColor.a=max(diffuseColor.a,opacity);}
+ if(uSection>.5&&!gl_FrontFacing){vec4 s=noised(vP*uGrain.x*1.6);float pores=mix(1.,smoothstep(.16,.44,s.x)*.45+.60,min(1.,uGrain.w+.12)*(1.-smoothstep(.5,1.4,length(fwidth(vP))*uGrain.x*1.6)));outgoingLight=mix(mix(uCut,vPart.rgb*.8,vPart.a),uPick,uPicked*.6)*pores*.92;diffuseColor.a=max(diffuseColor.a,opacity);}
 }
 #include <opaque_fragment>`;
 
@@ -128,7 +132,7 @@ export function materialFor(item,shape){
     uGrain:{value:new THREE.Vector4(t.cells/shape.size,t.bump,t.mottle,t.grain)},
     uAxis:{value:new THREE.Vector3(...shape.axis)},uCenter:{value:new THREE.Vector3(...shape.center)},uHalf:{value:shape.half},
     uFiber:{value:t.fiber?.94:0},uTendon:{value:slender*.85},
-    uGlow:{value:new THREE.Color(0xF24405)},uGlowPower:{value:0},uSection:{value:0},uVeil:{value:kind==='skin'?1:0}
+    uGlow:{value:new THREE.Color(0xbfd6e6)},uGlowPower:{value:0},uPick:{value:new THREE.Color(PICK)},uPicked:{value:0},uSection:{value:0},uVeil:{value:kind==='skin'?1:0}
   };
   material.userData.uniforms=uniforms;
   material.onBeforeCompile=shader=>{
@@ -136,7 +140,7 @@ export function materialFor(item,shape){
     shader.vertexShader=shader.vertexShader.replace('#include <common>',vertexHead).replace('#include <begin_vertex>',vertexBody);
     shader.fragmentShader=shader.fragmentShader.replace('#include <common>',fragmentHead).replace('#include <color_fragment>',fragmentColor).replace('#include <normal_fragment_maps>',fragmentNormal).replace('#include <aomap_fragment>',fragmentAo).replace('#include <opaque_fragment>',fragmentOut);
   };
-  material.customProgramCacheKey=()=>'tejido-2'+(parts?'-partes':'');
+  material.customProgramCacheKey=()=>'tejido-3'+(parts?'-partes':'');
   return material;
 }
 
